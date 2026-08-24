@@ -13,6 +13,7 @@
             <a href="{{ url_for('index') }}" class="nav-logo">🔐 CyberLab</a>
             <div class="nav-links">
                 <a href="{{ url_for('rooms') }}">{{ t.nav_rooms }}</a>
+                <a href="{{ url_for('learn') }}">📖 {{ t.nav_learn }}</a>
                 <a href="{{ url_for('ctf_files_list') }}">📁 CTF</a>
                 <a href="{{ url_for('vms_list') }}">🐳 VM</a>
                 <a href="{{ url_for('leaderboard') }}">{{ t.nav_leaderboard }}</a>
@@ -28,55 +29,61 @@
     </nav>
 
     <main class="container">
-        <h1>{{ t.admin_title }}</h1>
+        <h1>👑 {{ t.admin_title }}</h1>
         <p class="subtitle">{{ t.admin_subtitle }}</p>
 
-        <section class="stats-section">
-            <div class="stat-card">
-                <div class="stat-number">{{ stats.total_users }}</div>
-                <div class="stat-label">{{ t.admin_stats_users }}</div>
+        <!-- Статистика -->
+        <section class="admin-stats">
+            <div class="admin-stat-card admin-stat-users">
+                <div class="admin-stat-icon">👥</div>
+                <div class="admin-stat-number">{{ stats.total_users }}</div>
+                <div class="admin-stat-label">{{ t.admin_stats_users }}</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-number">{{ stats.total_completed_tasks }}</div>
-                <div class="stat-label">{{ t.admin_stats_tasks }}</div>
+            <div class="admin-stat-card admin-stat-tasks">
+                <div class="admin-stat-icon">✅</div>
+                <div class="admin-stat-number">{{ stats.total_completed_tasks }}</div>
+                <div class="admin-stat-label">{{ t.admin_stats_tasks }}</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-number">{{ stats.total_attempts }}</div>
-                <div class="stat-label">{{ t.admin_stats_attempts }}</div>
+            <div class="admin-stat-card admin-stat-attempts">
+                <div class="admin-stat-icon">🔄</div>
+                <div class="admin-stat-number">{{ stats.total_attempts }}</div>
+                <div class="admin-stat-label">{{ t.admin_stats_attempts }}</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-number">{{ stats.total_points }}</div>
-                <div class="stat-label">{{ t.admin_stats_points }}</div>
+            <div class="admin-stat-card admin-stat-points">
+                <div class="admin-stat-icon">⭐</div>
+                <div class="admin-stat-number">{{ stats.total_points }}</div>
+                <div class="admin-stat-label">{{ t.admin_stats_points }}</div>
             </div>
         </section>
 
+        <!-- Пользователи -->
         <section class="admin-users-section">
             <h2>{{ t.admin_users }}</h2>
             <div class="admin-table-wrapper">
                 <table class="admin-table">
                     <thead>
                         <tr>
-                            <th>{{ t.admin_table_id }}</th>
+                            <th>#</th>
                             <th>{{ t.admin_table_name }}</th>
                             <th>{{ t.admin_table_email }}</th>
-                            <th>{{ t.admin_table_points }}</th>
-                            <th>{{ t.admin_table_tasks }}</th>
-                            <th>{{ t.admin_table_registered }}</th>
+                            <th>⭐</th>
+                            <th>✅</th>
+                            <th>📅</th>
                             <th>{{ t.admin_table_actions }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for user in users %}
-                        <tr>
+                        <tr class="{% if user.is_admin == 1 %}admin-row-highlight{% endif %}">
                             <td>{{ user.id }}</td>
                             <td>
-                                {{ user.username }}
+                                <strong>{{ user.username }}</strong>
                                 {% if user.is_admin == 1 %}
-                                <span class="admin-badge">👑</span>
+                                <span class="admin-crown">👑</span>
                                 {% endif %}
                             </td>
                             <td>{{ user.email }}</td>
-                            <td>⭐ {{ user.points }}</td>
+                            <td class="admin-points-cell">{{ user.points }}</td>
                             <td>{{ user.tasks_completed }}</td>
                             <td>{{ user.created_at[:10] }}</td>
                             <td class="admin-actions">
@@ -84,18 +91,18 @@
                                 <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}" 
                                       onsubmit="return confirm('{{ t.admin_delete_confirm }} {{ user.username }}?');" 
                                       style="display: inline;">
-                                    <button type="submit" class="btn-delete">{{ t.admin_delete }}</button>
+                                    <button type="submit" class="btn-admin btn-admin-delete">🗑</button>
                                 </form>
                                 <form method="POST" action="{{ url_for('admin_toggle_admin', user_id=user.id) }}" 
                                       style="display: inline;">
                                     {% if user.is_admin == 1 %}
-                                    <button type="submit" class="btn-remove-admin">{{ t.admin_remove_admin }}</button>
+                                    <button type="submit" class="btn-admin btn-admin-demote" title="Снять админа">⬇</button>
                                     {% else %}
-                                    <button type="submit" class="btn-make-admin">{{ t.admin_make_admin }}</button>
+                                    <button type="submit" class="btn-admin btn-admin-promote" title="Сделать админом">👑</button>
                                     {% endif %}
                                 </form>
                                 {% else %}
-                                <span class="admin-self">{{ t.admin_self }}</span>
+                                <span class="admin-you">Вы</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -107,7 +114,7 @@
     </main>
 
     <footer class="footer">
-        <p>🔐 CyberLab v1.1 | {{ t.admin_title }}</p>
+        <p>🔐 CyberLab v1.5 | {{ t.admin_title }}</p>
     </footer>
 </body>
 </html>

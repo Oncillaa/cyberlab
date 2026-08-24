@@ -264,7 +264,16 @@ def check_answer():
         return jsonify({"correct": False, "message": "Задание не найдено"})
     
     correct_answer = task["answer"].lower()
-    is_correct = answer == correct_answer
+    user_answer = answer.lower().strip()
+    
+    acceptable_answers = [correct_answer]
+    
+    if "answers_ru" in task:
+        acceptable_answers.extend([a.lower().strip() for a in task["answers_ru"]])
+    if "answers_en" in task:
+        acceptable_answers.extend([a.lower().strip() for a in task["answers_en"]])
+    
+    is_correct = user_answer in acceptable_answers
     
     db.log_attempt(current_user.id, room_id, task_id, answer, 1 if is_correct else 0)
     
