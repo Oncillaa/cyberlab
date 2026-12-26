@@ -1,3 +1,5 @@
+![CyberLab · ONCILLA Night Lab](docs/brand/cover.jpg)
+
 ![Oncilla Midnight • cyberlab](docs/header.svg)
 
 # 🔐 CyberLab — Платформа обучения кибербезопасности
